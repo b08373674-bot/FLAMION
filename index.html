@@ -1,0 +1,154 @@
+<!doctype html>
+
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>تجربة موقع مشاهدة إعلانات</title>
+  <style>
+    :root{--bg:#0f172a;--card:#111827;--muted:#94a3b8;--text:#e5e7eb;--primary:#22c55e;--danger:#ef4444;--accent:#38bdf8}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(120deg,#0b1022,#0d1b2a 60%,#0b1320);color:var(--text)}
+    .wrap{max-width:900px;margin:32px auto;padding:16px}
+    .card{background:rgba(17,24,39,.7);backdrop-filter: blur(8px);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+    h1{margin:0 0 12px;font-size:28px} p{color:var(--muted);margin-top:4px}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+    input,button{height:48px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:#0b1220;color:var(--text);padding:0 14px;font-size:16px}
+    input{flex:1;min-width:240px;outline:none}
+    button{cursor:pointer}
+    .btn{background:linear-gradient(135deg,#10b981,#22c55e);border:none;font-weight:700;letter-spacing:.3px}
+    .btn:disabled{filter:grayscale(.6);opacity:.7;cursor:not-allowed}
+    .sec{margin-top:18px}
+    .progress{height:14px;background:#0b1220;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+    .bar{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#38bdf8);transition:width .4s ease}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#0b1220;border:1px solid rgba(255,255,255,.06);color:var(--text)}
+    .ads-box{margin-top:14px;border:1px dashed rgba(56,189,248,.5);border-radius:16px;padding:14px;background:rgba(3,7,18,.4)}
+    .ads-box small{color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    @media(min-width:860px){.grid{grid-template-columns:1fr 1fr}}
+    .note{font-size:14px;color:#9ca3af}
+    .ok{color:var(--primary);font-weight:700}
+    .warn{color:#f59e0b;font-weight:700}
+    .err{color:var(--danger);font-weight:700}
+    .footer{margin-top:22px;font-size:13px;color:#9ca3af}
+    .badge{display:inline-block;padding:4px 10px;border-radius:8px;background:#0b1220;border:1px solid rgba(255,255,255,.08);font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Hello 👋 — أهلاً بك</h1>
+      <p>هذا موقع <span class="badge">تجريبي/تعليمي</span> يُظهر إدخال ID وعدّاد مشاهدات فقط. لا يرسل جواهر ولا يتصل بلعبة <strong>Free Fire</strong> أو خوادم Garena.</p><div class="row">
+    <input id="ffid" inputmode="numeric" pattern="[0-9]*" placeholder="اكتب الـ ID الخاص بك في اللعبة" />
+    <button class="btn" id="start">ابدأ</button>
+  </div>
+
+  <div id="app" class="sec" hidden>
+    <div class="row">
+      <span class="pill">ID: <b id="idLabel">—</b></span>
+      <span class="pill">المشاهَد: <b id="seen">0</b> / <b id="target">100</b></span>
+      <span class="pill">المتبقّي: <b id="left">100</b></span>
+    </div>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+
+    <div class="grid">
+      <div>
+        <h3>منطقة الإعلان (تجريبية)</h3>
+        <div class="ads-box">
+          <!-- استبدل ما يلي بكود شبكة الإعلانات المسموح بها لديك. لا تُحفّز النقرات أو المشاهدات. -->
+          <div id="adPlaceholder" style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:#0b1220;border-radius:12px;border:1px solid rgba(255,255,255,.06)">
+            <span>مكان الإعلان</span>
+          </div>
+          <small>لأغراض العرض فقط. هذا لا يعرض إعلاناً حقيقياً.</small>
+        </div>
+
+        <div class="row">
+          <button id="watch" class="btn" disabled>مشاهدة إعلان (محاكاة)</button>
+          <button id="reset" title="إعادة تعيين التقدّم لهذا الـID">إعادة التصفير</button>
+        </div>
+        <p class="note">زر "مشاهدة إعلان (محاكاة)" يشتغل كتجربة فقط: يحاكي انتهاء إعلان بعد 5 ثوانٍ ويزيد العدّاد 1.</p>
+      </div>
+
+      <div>
+        <h3>ملاحظات مهمّة</h3>
+        <ul class="note">
+          <li>لا يمكن لأي موقع إرسال جواهر إلى حسابك إلا عبر قنوات Garena الرسمية (Top-Up/الشركاء). أي شيء غير ذلك مخالف وربما احتيال.</li>
+          <li>تحفيز المستخدمين على مشاهدة/النقر على إعلانات معظم الشبكات (مثل AdSense) مخالف لسياساتها وقد يؤدي لإغلاق الحساب. استخدم أنماطاً مُعتمدة مثل <em>rewarded ads</em> فقط إذا كانت الشبكة تسمح بذلك.</li>
+          <li>الكود هنا يُخزّن التقدّم محلياً في <code>localStorage</code> لكل ID ولا يرسل بيانات لأي خادم.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div id="status" class="footer"></div>
+  </div>
+</div>
+
+  </div>  <script>
+    const target = 100;
+    const els = {
+      ffid: document.getElementById('ffid'),
+      start: document.getElementById('start'),
+      app: document.getElementById('app'),
+      idLabel: document.getElementById('idLabel'),
+      seen: document.getElementById('seen'),
+      left: document.getElementById('left'),
+      bar: document.getElementById('bar'),
+      watch: document.getElementById('watch'),
+      reset: document.getElementById('reset'),
+      status: document.getElementById('status'),
+      target: document.getElementById('target')
+    };
+
+    els.target.textContent = target;
+
+    function getKey(id){ return `ff_demo_${id}` }
+    function loadCount(id){ return parseInt(localStorage.getItem(getKey(id))||'0',10) }
+    function saveCount(id,v){ localStorage.setItem(getKey(id), String(v)) }
+    function updateUI(id){
+      const n = loadCount(id);
+      els.idLabel.textContent = id;
+      els.seen.textContent = n;
+      els.left.textContent = Math.max(0,target-n);
+      els.bar.style.width = Math.min(100, (n/target)*100) + '%';
+      els.watch.disabled = n>=target;
+      els.reset.disabled = n===0;
+      els.status.innerHTML = n>=target
+        ? `<span class="ok">🎉 مبروك! أكملت ${target} مشاهدة (تجريبية). لا توجد جوائز حقيقية — هذا مجرد تدريب.</span>`
+        : `<span>تقدّمك محفوظ على جهازك لهذا الـID.</span>`;
+    }
+
+    function startFlow(){
+      const id = els.ffid.value.trim();
+      if(!/^\d{3,}$/.test(id)){
+        els.status.innerHTML = '<span class="err">رجاءً اكتب ID رقمي صحيح (على الأقل 3 أرقام).</span>';
+        return;
+      }
+      els.app.hidden = false;
+      updateUI(id);
+      // bind actions for this id
+      els.watch.onclick = () => simulateAd(id);
+      els.reset.onclick = () => { if(confirm('إعادة التصفير لهذا الـID؟')){ saveCount(id,0); updateUI(id) } };
+    }
+
+    function simulateAd(id){
+      els.watch.disabled = true;
+      const ph = document.getElementById('adPlaceholder');
+      const orig = ph.innerHTML;
+      ph.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%">جارٍ تشغيل إعلان تجريبي… 5 ثوانٍ</div>';
+      let t=5;
+      const tick = setInterval(()=>{
+        t--; ph.firstChild.textContent = `جارٍ تشغيل إعلان تجريبي… ${t} ثوانٍ`;
+        if(t<=0){
+          clearInterval(tick);
+          ph.innerHTML = orig;
+          const n = Math.min(target, loadCount(id)+1);
+          saveCount(id,n);
+          updateUI(id);
+          if(n<target) els.watch.disabled = false;
+        }
+      },1000);
+    }
+
+    els.start.addEventListener('click', startFlow);
+    els.ffid.addEventListener('keyup', (e)=>{ if(e.key==='Enter') startFlow() });
+  </script></body>
+</html>
